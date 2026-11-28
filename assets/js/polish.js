@@ -255,10 +255,10 @@ ${shareUrl}`;
      const liveTime=tz=>new Date(liveAt).toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'});
      live.classList.add('on');live.setAttribute('role','region');live.setAttribute('aria-label','Wedding live stream');
      live.innerHTML=`<div class="ux-live-head">${liveDot}<b>Live stream</b></div>`
-       +(liveId?`<div class="ux-live-player"><button type="button" class="ux-live-play" aria-label="Play the live stream here"><img class="bg" src="${livePoster}" alt="" loading="lazy" decoding="async"><span class="ux-live-poster"><span class="ph"><img class="fg" src="${livePoster}" alt="Hemanth and Alekya" loading="lazy" decoding="async"></span><span class="txt"><small>The wedding of</small><span class="script">Hemanth</span><i>&amp;</i><span class="script">Alekya</span><em class="ux-live-badge"><span class="ux-live-dot" aria-hidden="true"></span><span class="t">Live on YouTube</span></em></span></span></button></div>`:'')
+       +(liveId?`<div class="ux-live-player"><button type="button" class="ux-live-play" aria-label="Play the live stream here"><img class="bg" src="${livePoster}" alt="" loading="lazy" decoding="async"><span class="ux-live-poster"><span class="ph"><img class="fg" src="${livePoster}" alt="Hemanth and Alekya" loading="lazy" decoding="async"></span><span class="txt"><small>The wedding of</small><span class="script">Hemanth</span><i>&amp;</i><span class="script">Alekya</span><em class="ux-live-badge"><span class="ux-live-dot" aria-hidden="true"></span><span class="t">Tap to stream</span></em></span></span></button></div>`:'')
        +(liveAt?`<div class="ux-live-when"><div class="ux-live-times">${[['America/Chicago','USA · CST'],['Asia/Kolkata','India · IST']].map(([tz,l])=>`<span><small>${l}</small><b>${liveDay(tz)}</b><em>${liveTime(tz)}</em></span>`).join('<i aria-hidden="true"></i>')}</div><p class="ux-live-cd" role="timer"></p></div>`:'')
        +'<div class="ux-live-acts">'
-       +'<button type="button" class="btn ux-live-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy link</span></button>'
+       +'<button type="button" class="btn ux-live-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button>'
        +'<button type="button" class="btn solid ux-live-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Share</button>'
        +`<a class="btn ux-live-yt" href="${h(liveUrl)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>${liveId?'YouTube':'Watch live'}</a></div>`;
      const play=live.querySelector('.ux-live-play');
@@ -281,7 +281,7 @@ ${shareUrl}`;
        catch{const t=document.createElement('textarea');t.value=liveUrl;t.readOnly=true;t.style.cssText='position:fixed;top:0;opacity:0';body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
        if(!ok){window.prompt('Copy the live stream link:',liveUrl);return}
        copyLbl.textContent='Copied ✓';copyBtn.classList.add('ok');tick();
-       clearTimeout(copyT);copyT=setTimeout(()=>{copyLbl.textContent='Copy link';copyBtn.classList.remove('ok')},2000);
+       clearTimeout(copyT);copyT=setTimeout(()=>{copyLbl.textContent='Copy';copyBtn.classList.remove('ok')},2000);
      });
      const liveMsg=`Watch Hemanth & Alekya’s wedding live 💍\n${liveAt?`${liveDay('America/Chicago')} · ${liveTime('America/Chicago')} CST\n${liveDay('Asia/Kolkata')} · ${liveTime('Asia/Kolkata')} IST\n`:''}${liveUrl}`;
      live.querySelector('.ux-live-share').addEventListener('click',async()=>{
@@ -305,7 +305,7 @@ ${shareUrl}`;
          const pre=now<liveAt;
          live.classList.toggle('pre',pre);live.classList.toggle('is-live',!pre&&!(liveEnd&&now>=liveEnd));
          if(play)play.setAttribute('aria-label',pre?'The live stream will play here once it starts':'Play the live stream here');
-         const badge=live.querySelector('.ux-live-badge .t');if(badge)badge.textContent=pre?'Live on YouTube':liveEnd&&now>=liveEnd?'Watch the replay':'Live now · tap to watch';
+         const badge=live.querySelector('.ux-live-badge .t');if(badge)badge.textContent=pre?'Tap to stream':liveEnd&&now>=liveEnd?'Watch the replay':'Live now · tap to watch';
        };
        tickLive();setInterval(tickLive,1e3);
        document.addEventListener('visibilitychange',tickLive);
