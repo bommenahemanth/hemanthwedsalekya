@@ -24,7 +24,9 @@ const WEDDING={
   photoDrop:false,
   music:{src:'music/pipa-says.m4a',credit:'Music: “What the Pipa Says” (琵琶語) by Lin Hai, © 2003 Wind Music International',link:'https://open.spotify.com/track/0XeklzlYWRCqgplYDVitZl'},
   // Set to the stream URL when ready; empty shows “Coming soon” near the end of the page.
-  liveStream:'',
+  liveStream:'https://www.youtube.com/live/KdXk8J8k764',
+  // Stream window (US Central). The live card shows it in CST and IST with a countdown to the start.
+  liveStart:'2026-12-03T07:00:00-06:00',liveEnd:'2026-12-03T13:00:00-06:00',
   events:[
     {id:'sangeet',short:'Sangeet',art:'cocktails',d:1,m:12,t:'18:00',hrs:4,icon:'music',accent:'#8e2453',title:'Sangeet / Cocktail Party',te:'సంగీత్',note:'An evening of music, dance and cheers. Come ready to celebrate!'},
     {id:'haldi',short:'Haldi',art:'haldi',d:2,m:12,t:'10:00',hrs:3,icon:'haldi',accent:'#e0a100',title:'Haldi',te:'హల్దీ · పసుపు',note:'Turmeric, laughter and a golden glow. Wear something yellow!'},
@@ -34,7 +36,7 @@ const WEDDING={
 /* ===================================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement,body=document.body,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 window.HX_SCHEDULE=Object.freeze({year:WEDDING.year,tz:WEDDING.tz,events:WEDDING.events.map(({id,d,m,t,hrs})=>({id,d,m,t,hrs}))});
-window.HX_LIVE=WEDDING.liveStream;
+window.HX_LIVE=WEDDING.liveStream;window.HX_LIVE_AT={start:Date.parse(WEDDING.liveStart),end:Date.parse(WEDDING.liveEnd)};
 // Themed replacements for the browser's confirm()/alert() boxes; both resolve when the guest answers.
 function ask(msg,{title='Are you sure?',ok='OK',cancel='Cancel',info=false,notes=null}={}){const d=$('#ux-ask');if(!d||!d.showModal)return Promise.resolve(info||window.confirm(msg));$('#ux-ask-title').textContent=title;$('#ux-ask-msg').textContent=msg;$('#ux-ask-notes').hidden=!notes;$('#ux-ask-note').value='';$('#ux-ask-chips').innerHTML=(notes||[]).map(t=>`<button type="button">${esc(t)}</button>`).join('');$('#ux-ask-ok').textContent=ok;$('#ux-ask-cancel').textContent=cancel;$('#ux-ask-cancel').hidden=info;d.classList.toggle('info',info);d.returnValue='';d.showModal();$('#ux-ask-ok').focus();return new Promise(res=>d.addEventListener('close',()=>res(d.returnValue==='ok'),{once:true}))}
 function tell(msg,title='Something went wrong'){return ask(msg,{title,ok:'OK',info:true})}
@@ -213,6 +215,7 @@ function setMusic(on,target=.6){musicOn=on;clearInterval(fadeT);if(on){try{bgm.v
 // The envelope opening plays the music softly, then swells it as the flaps open.
 document.addEventListener('hx:opening-swell',()=>{if(musicOn)fadeTo(.6)});
 musicBtn.onclick=()=>setMusic(!musicOn);
+document.addEventListener('hx:video-play',()=>{if(musicOn)setMusic(false)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(musicOn)bgm.play().catch(()=>{})});
 
 /* ----- API ----- */
@@ -319,11 +322,11 @@ DW_SECS.forEach(([k,sel])=>{const el=$(sel);if(el){el.dataset.dw=k;dwellIO.obser
 document.addEventListener('visibilitychange',()=>{if(document.hidden){flushDwell();Object.keys(SINCE).forEach(k=>delete SINCE[k])}else DW_SECS.forEach(([k,sel])=>{const el=$(sel),b=el&&el.getBoundingClientRect();if(b&&b.top<innerHeight*.7&&b.bottom>innerHeight*.3)SINCE[k]=Date.now()})});
 document.addEventListener('focusin',e=>{const f=e.target.closest&&e.target.closest('#rsvp-form [name]'),n=f&&f.name.toLowerCase().replace(/[^a-z]/g,'').slice(0,20);if(n&&!VISIT.actions['fld_'+n])VISIT.actions['fld_'+n]=1});
 // First match wins, so specific selectors come before general ones.
-const CLICKS=[['.ux-qr-btn','qr'],['.ux-card-btn','card_download'],['.ux-share','share'],['#music',()=>musicOn?'music_off':'music_on'],
+const CLICKS=[['.ux-live-play','live_play'],['.ux-live-copy','live_copy'],['.ux-live-share','live_share'],['.ux-live-yt','live_youtube'],['.ux-qr-btn','qr'],['.ux-card-btn','card_download'],['.ux-share','share'],['#music',()=>musicOn?'music_off':'music_on'],
   ['[data-act=apple],#cal-ics','calendar_apple'],['[data-act=google],#cal-google','calendar_google'],['.g-all [data-g]','calendar_google_all'],['[data-g]','calendar_google_one'],['.date-btn','event_calendar'],
   ['#venue-link,a[href*="maps"],a[href^="geo:"]','map'],['.find-wa a','find_whatsapp'],['a[href*="wa.me"]','whatsapp'],['a[href^="tel:"]','call'],['a[href^="sms:"]','text'],['a[href^="mailto:"]','email'],
   ['.person',el=>'contact_'+((el.querySelector('b')||{}).textContent||'').toLowerCase().replace(/[^a-z]/g,'')],
-  ['#find-top-open','find_open'],['#fab','rsvp_button'],['[data-act=withdraw]','rsvp_withdraw'],['[data-act=edit]','rsvp_edit'],
+  ['#find-top-open','find_open'],['#fab',el=>el.classList.contains('live')?'live_fab':'rsvp_button'],['[data-act=withdraw]','rsvp_withdraw'],['[data-act=edit]','rsvp_edit'],
   ['.lb-nav','photo_next'],['.car-dots button','photo_dot'],['#carousel','photo_open'],
   ['.tl-item',el=>{const h=el.querySelector('h3[id^="ev-"]');return h?'event_'+h.id.slice(3):''}]];
 document.addEventListener('click',e=>{for(const[sel,k]of CLICKS){const el=e.target.closest(sel);if(el){const key=typeof k==='function'?k(el):k;if(key)track(key);break}}},{capture:true,passive:true});
@@ -547,13 +550,16 @@ function findHelp(f){const p=phoneOf(f),digits=String(p.number).replace(/\D/g,''
   $('#find-wa').innerHTML=opts.map(([,l,t])=>`<a href="https://wa.me/${WEDDING.contact.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer">${waSvg}<span>${esc(l)}</span></a>`).join('');
   $('#find-help').hidden=false}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('#fab').onclick=()=>$('#rsvp').scrollIntoView({behavior:reduce?'auto':'smooth'});
+// With a stream link set, the floating button takes guests to the live stream instead of the RSVP form.
+if(WEDDING.liveStream){const f=$('#fab');f.classList.add('live');f.innerHTML='<span class="ux-live-dot" aria-hidden="true"></span>Live';f.setAttribute('aria-label','Watch the wedding live stream');f.onclick=()=>document.dispatchEvent(new Event('hx:watch-live'))}
+else $('#fab').onclick=()=>$('#rsvp').scrollIntoView({behavior:reduce?'auto':'smooth'});
 new IntersectionObserver(es=>es.forEach(e=>$('#fab').classList.toggle('away',e.isIntersecting)),{threshold:.05}).observe($('#rsvp'));
 new IntersectionObserver(es=>es.forEach(e=>body.classList.toggle('form-focused',e.isIntersecting)),{threshold:.08}).observe($('#rsvp'));
 exitEdit();syncRange();steppers();showGoing();store.del('hx-rsvp');store.del('hx-draft');
 
 /* ----- Countdown, the wedding-week "Today" bar and evening diyas. ?now=2026-12-02T19:00 previews another moment. ----- */
 const NOW=(()=>{const q=new URLSearchParams(location.search).get('now'),t=q?Date.parse(q+(/[zZ]|[+-]\d\d:?\d\d$/.test(q)?'':WEDDING.tz)):NaN,skew=isNaN(t)?0:t-Date.now();return()=>Date.now()+skew})();
+window.HX_NOW=NOW;
 const ctDate=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Chicago'}),ctHour=t=>+new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',hour:'numeric',hourCycle:'h23'});
 let cdPrev=[];
 function tickCountdown(){const cd=$('#countdown');if(!cd)return;const now=NOW(),s=+startOf(muhurtham),e=+endOf(muhurtham);
@@ -663,7 +669,7 @@ function guestTable(list,hist){const EV=Object.fromEntries(WEDDING.events.map(e=
   return`<table class="adm-tbl guests"><thead><tr><th>Guest</th><th>Reply</th><th>Party</th><th>Dates</th><th>Stay</th><th>Events</th><th>Plus-ones</th><th>WhatsApp</th><th>Note</th><th>Replied (CT)</th><th>Updated (CT)</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="12" class="adm-empty">No RSVPs match.</td></tr>'}</tbody></table>`}
 const dur=s=>!s?'—':s>=3600?`${Math.floor(s/3600)}h ${Math.round(s%3600/60)}m`:s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`;
 const SEC={opened:'Opened',events:'Events',rsvp:'RSVP',photos:'Photos'};
-const EVL={envelope_open:'Opened the envelope',music_on:'Turned music on',music_off:'Turned music off',qr:'Opened the QR code',share:'Tapped Share',card_download:'Downloaded the wedding card',day_directions:'Wedding day: opened directions',day_open:'Wedding day: opened check-in',day_checked_in:'Wedding day: checked in',map:'Opened the map',calendar_apple:'Added to Apple Calendar',calendar_google:'Added to Google Calendar',calendar_google_all:'Google: added all events',calendar_google_one:'Google: added one event',event_calendar:'Opened an event’s calendar',whatsapp:'Tapped a WhatsApp link',call:'Tapped a call link',text:'Tapped a text link',email:'Tapped an email link',find_open:'Opened “Find my RSVP”',find_ok:'Found their RSVP',find_fail:'Couldn’t find their RSVP',find_whatsapp:'Messaged Hemanth after not finding it',rsvp_button:'Tapped the RSVP button',rsvp_start:'Started the RSVP form',rsvp_yes:'Chose “Attending”',rsvp_maybe:'Chose “Tentative”',rsvp_no:'Chose “Can’t come”',rsvp_error:'Hit a form error',rsvp_sent:'Sent or updated an RSVP',rsvp_edit:'Opened “Update”',rsvp_withdraw:'Tapped “Withdraw”',photo_open:'Opened a photo',photo_next:'Swiped photos in full view',photo_dot:'Tapped photo dots',scroll_25:'Scrolled a quarter',scroll_50:'Scrolled halfway',scroll_75:'Scrolled three quarters',scroll_100:'Reached the end',saw_events:'Saw the events',saw_rsvp:'Saw the RSVP form',saw_photos:'Saw the photos',photo_upload:'Shared photos'};
+const EVL={live_fab:'Tapped the Live button',live_play:'Played the live stream on the site',live_copy:'Copied the live stream link',live_share:'Shared the live stream',live_youtube:'Opened the live stream on YouTube',envelope_open:'Opened the envelope',music_on:'Turned music on',music_off:'Turned music off',qr:'Opened the QR code',share:'Tapped Share',card_download:'Downloaded the wedding card',day_directions:'Wedding day: opened directions',day_open:'Wedding day: opened check-in',day_checked_in:'Wedding day: checked in',map:'Opened the map',calendar_apple:'Added to Apple Calendar',calendar_google:'Added to Google Calendar',calendar_google_all:'Google: added all events',calendar_google_one:'Google: added one event',event_calendar:'Opened an event’s calendar',whatsapp:'Tapped a WhatsApp link',call:'Tapped a call link',text:'Tapped a text link',email:'Tapped an email link',find_open:'Opened “Find my RSVP”',find_ok:'Found their RSVP',find_fail:'Couldn’t find their RSVP',find_whatsapp:'Messaged Hemanth after not finding it',rsvp_button:'Tapped the RSVP button',rsvp_start:'Started the RSVP form',rsvp_yes:'Chose “Attending”',rsvp_maybe:'Chose “Tentative”',rsvp_no:'Chose “Can’t come”',rsvp_error:'Hit a form error',rsvp_sent:'Sent or updated an RSVP',rsvp_edit:'Opened “Update”',rsvp_withdraw:'Tapped “Withdraw”',photo_open:'Opened a photo',photo_next:'Swiped photos in full view',photo_dot:'Tapped photo dots',scroll_25:'Scrolled a quarter',scroll_50:'Scrolled halfway',scroll_75:'Scrolled three quarters',scroll_100:'Reached the end',saw_events:'Saw the events',saw_rsvp:'Saw the RSVP form',saw_photos:'Saw the photos',photo_upload:'Shared photos'};
 const evLabel=k=>EVL[k]||(k.startsWith('event_')?'Tapped event: '+((WEDDING.events.find(e=>'event_'+e.id===k)||{}).title||k.slice(6)):k.startsWith('contact_')?'Opened contact: '+k.slice(8).replace(/^./,c=>c.toUpperCase()):k.replace(/_/g,' '));
 const PAL=['#a3162b','#c9a24a','#2f7d43','#2c5d8a','#8e2453','#e0a100','#5b3a8a','#d9480f','#6b3c12','#9b8f80'];
 function columns(vals,labels,title){const max=Math.max(1,...vals);return`<div class="hours" style="grid-template-columns:repeat(${vals.length},1fr)">${vals.map((n,i)=>`<i style="height:${n/max*100}%;--i:${i}" title="${esc(labels[i])} · ${n} ${title}"></i>`).join('')}</div>`}
