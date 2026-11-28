@@ -364,12 +364,25 @@ p{margin:0}
 .ux-live-head{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
 .ux-live-player{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid #c9a24a;border-radius:14px;background:#1a0a0d}
 .ux-live-player iframe,.ux-live-play{position:absolute;inset:0;width:100%;height:100%;border:0}
-.ux-live-play{display:block;padding:0;background:#1a0a0d;cursor:pointer}
-.ux-live-play img{display:block;width:100%;height:100%;object-fit:cover;opacity:.9;transition:transform .4s,opacity .3s}
-.ux-live-play:hover img,.ux-live-play:focus-visible img{transform:scale(1.03);opacity:1}
-.ux-live-pbtn{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:14px;background:#d23a3a;box-shadow:0 6px 18px #0007}
-.ux-live-pbtn svg{width:24px;height:24px;fill:#fff}
-.ux-live-cap{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;background:linear-gradient(transparent,#000b);color:#fff;font:600 14px system-ui,sans-serif;text-align:left}
+.ux-live-play{display:block;padding:0;background:#2a1a10;cursor:pointer;overflow:hidden}
+.ux-live-play img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.5) saturate(1.15);transform:scale(1.25)}
+.ux-live-poster{position:absolute;inset:0;display:flex;align-items:center;gap:4%;padding:4.5% 5%;background:radial-gradient(ellipse at 68% 50%,#7a4a1a40,transparent 70%)}
+.ux-live-poster .ph{position:relative;flex:none;height:100%}
+.ux-live-poster .fg{display:block;height:100%;width:auto;aspect-ratio:2/3;object-fit:cover;border:2px solid #c9a24a;border-radius:10px;box-shadow:0 8px 24px #000a;transition:transform .4s}
+.ux-live-play:hover .fg,.ux-live-play:focus-visible .fg{transform:scale(1.03)}
+.ux-live-poster .txt{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;color:#f6dc95}
+.ux-live-poster small{font:700 clamp(8.5px,2.3vw,11.5px) 'Cinzel',Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#ead4a2;margin-bottom:2px}
+.ux-live-poster .script{font-size:clamp(26px,8vw,42px);line-height:1.05;color:#f6dc95;text-shadow:0 2px 10px #000a}
+.ux-live-poster .txt>i{font:italic 400 clamp(15px,4vw,22px)/1 'Cormorant',Georgia,serif;color:#e9c46a}
+.ux-live-badge{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:4px 10px;border:1px solid #c9a24a99;border-radius:999px;background:#0006;font:700 clamp(9px,2.5vw,12px) system-ui,sans-serif;font-style:normal;letter-spacing:.05em;color:#fff;white-space:nowrap}
+.ux-live-badge .ux-live-dot{width:7px;height:7px}
+.ux-live.pre .ux-live-play{cursor:default}
+.ux-live:not(.pre) .ux-live-badge{background:#d23a3a;border-color:#ff9b9b;box-shadow:0 4px 14px #0008}
+.ux-live:not(.pre) .ux-live-badge .ux-live-dot{display:none}
+.ux-live:not(.pre) .ux-live-badge:before{content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #fff}
+.ux-live:not(.pre) .ux-live-play:hover .ux-live-badge{background:#e04545}
+.ux-live-when.nudge{animation:liveNudge .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes liveNudge{40%{transform:scale(1.04);box-shadow:0 0 0 3px #c9a24a66}}
 .ux-live-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 .ux-live-acts .btn{min-height:42px;padding:8px 14px;font-size:15px}
 .ux-live .btn.ok{background:linear-gradient(135deg,#2f9d55,#1d6f42);color:#fff;border-color:#1d6f42}
@@ -1527,7 +1540,7 @@ html.locked .ux-progress,html.locked .ux-dots{opacity:0!important;pointer-events
 #hx-test-banner{position:fixed;left:8px;bottom:8px;z-index:200;padding:5px 11px;border-radius:999px;background:#a1232d;color:#fff;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:reduce){.ux-prewrite .hero h1 .script{clip-path:none!important}.ux-doors,.ux-dust,#ux-curtains{display:none!important}.ux-foot,.ux-qr-card,.ux-qr-full{transition:none!important;animation:none!important}.ux-step::after{display:none}}
 @media (prefers-reduced-motion:reduce){.ux-dots i,.ux-dots i::after,.ux-kolam path,.ux-kolam circle,#track img.ux-fade{transition:none!important}.ux-dots [aria-current=true] i::after,.ux-shine,.tl-item.ux-today>.card,.ux-nudge,.ux-soft .tick,.ux-swipe b,.hx-queued .tap{animation:none!important}}
-</style><link rel="preload" href="assets/media/a0-4887977634.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="assets/media/a1-9ed7745936.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="assets/media/tiro-telugu-78b91bd49e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/media/cinzel-97f503ba44.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/media/envelope-290b164c2c.jpg" as="image" fetchpriority="high"><link rel="preload" href="assets/media/temple-88f55db1f6.webp" as="image"><script defer src="assets/js/art.js?v=35ebbd5b7a"></script><script defer src="assets/js/clarity.js?v=73d3a6ee45"></script><script defer src="assets/js/gsap.js?v=2d26f4c060"></script><script defer src="assets/js/app.js?v=0aaf8bde20"></script><script defer src="assets/js/motion.js?v=cfe72f1b3c"></script><script defer src="assets/js/polish.js?v=73eb30f709"></script><script defer src="assets/js/delight.js?v=8b3ece8a0e"></script><script defer src="assets/js/delight-more.js?v=778f3b9177"></script><script>addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="assets/js/three.js?v=ccabb6c3b0";s.onload=function(){dispatchEvent(new Event("hx:three"))};document.head.appendChild(s)})</script></head><body>
+</style><link rel="preload" href="assets/media/a0-4887977634.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="assets/media/a1-9ed7745936.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="assets/media/tiro-telugu-78b91bd49e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/media/cinzel-97f503ba44.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/media/envelope-290b164c2c.jpg" as="image" fetchpriority="high"><link rel="preload" href="assets/media/temple-88f55db1f6.webp" as="image"><script defer src="assets/js/art.js?v=35ebbd5b7a"></script><script defer src="assets/js/clarity.js?v=73d3a6ee45"></script><script defer src="assets/js/gsap.js?v=2d26f4c060"></script><script defer src="assets/js/app.js?v=0aaf8bde20"></script><script defer src="assets/js/motion.js?v=cfe72f1b3c"></script><script defer src="assets/js/polish.js?v=f81ee6f48b"></script><script defer src="assets/js/delight.js?v=8b3ece8a0e"></script><script defer src="assets/js/delight-more.js?v=778f3b9177"></script><script>addEventListener("DOMContentLoaded",function(){var s=document.createElement("script");s.src="assets/js/three.js?v=ccabb6c3b0";s.onload=function(){dispatchEvent(new Event("hx:three"))};document.head.appendChild(s)})</script></head><body>
 <svg class="defs" aria-hidden="true" focusable="false"><defs>
 <radialGradient id="mg" cx="42%" cy="38%" r="62%"><stop offset="0" stop-color="#ffe27a"/><stop offset=".45" stop-color="#ffa41b"/><stop offset="1" stop-color="#d9480f"/></radialGradient>
 <radialGradient id="my" cx="42%" cy="38%" r="62%"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#fcc419"/><stop offset="1" stop-color="#e67700"/></radialGradient>

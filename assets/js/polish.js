@@ -250,20 +250,22 @@ ${shareUrl}`;
    else{
      const h=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
      const liveId=(liveUrl.match(/(?:youtu\.be\/|[?&]v=|\/(?:live|embed|shorts)\/)([\w-]{11})/)||[])[1];
-     const {start:liveAt,end:liveEnd}=window.HX_LIVE_AT||{},liveNow=window.HX_NOW||Date.now;
+     const {start:liveAt,end:liveEnd}=window.HX_LIVE_AT||{},liveNow=window.HX_NOW||Date.now,livePoster='assets/media/live-poster-35b2c3bac1.jpg';
      const liveDay=tz=>new Date(liveAt).toLocaleDateString('en-GB',{timeZone:tz,weekday:'short',day:'numeric',month:'short'});
      const liveTime=tz=>new Date(liveAt).toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'});
      live.classList.add('on');live.setAttribute('role','region');live.setAttribute('aria-label','Wedding live stream');
      live.innerHTML=`<div class="ux-live-head">${liveDot}<b>Live stream</b></div>`
-       +(liveId?`<div class="ux-live-player"><button type="button" class="ux-live-play" aria-label="Play the live stream here"><img src="https://i.ytimg.com/vi/${liveId}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ux-live-pbtn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="ux-live-cap">Watch here · Hemanth &amp; Alekya</span></button></div>`:'')
+       +(liveId?`<div class="ux-live-player"><button type="button" class="ux-live-play" aria-label="Play the live stream here"><img class="bg" src="${livePoster}" alt="" loading="lazy" decoding="async"><span class="ux-live-poster"><span class="ph"><img class="fg" src="${livePoster}" alt="Hemanth and Alekya" loading="lazy" decoding="async"></span><span class="txt"><small>The wedding of</small><span class="script">Hemanth</span><i>&amp;</i><span class="script">Alekya</span><em class="ux-live-badge"><span class="ux-live-dot" aria-hidden="true"></span><span class="t">Live on YouTube</span></em></span></span></button></div>`:'')
        +(liveAt?`<div class="ux-live-when"><div class="ux-live-times">${[['America/Chicago','USA · CST'],['Asia/Kolkata','India · IST']].map(([tz,l])=>`<span><small>${l}</small><b>${liveDay(tz)}</b><em>${liveTime(tz)}</em></span>`).join('<i aria-hidden="true"></i>')}</div><p class="ux-live-cd" role="timer"></p></div>`:'')
        +'<div class="ux-live-acts">'
        +'<button type="button" class="btn ux-live-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy link</span></button>'
        +'<button type="button" class="btn solid ux-live-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Share</button>'
        +`<a class="btn ux-live-yt" href="${h(liveUrl)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>${liveId?'YouTube':'Watch live'}</a></div>`;
      const play=live.querySelector('.ux-live-play');
-     // The YouTube player only loads when tapped, so it costs nothing for guests who scroll past.
+     // The YouTube player only loads when tapped, and only once the stream has started: before that YouTube shows
+     // its own black "Live in N days · Notify me" bar, so guests see our cover and countdown instead.
      if(play)play.addEventListener('click',()=>{
+       if(live.classList.contains('pre')){const c=live.querySelector('.ux-live-when');if(c){c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge')}return}
        const f=document.createElement('iframe');
        // youtube.com, not youtube-nocookie.com: the nocookie player stays black for a stream that hasn't started yet.
        f.src=`https://www.youtube.com/embed/${liveId}?autoplay=1&rel=0&playsinline=1`;
@@ -300,7 +302,10 @@ ${shareUrl}`;
            label=`Live in ${v[0]} days, ${v[1]} hours and ${v[2]} minutes`;
          }
          if(html===shown)return;shown=html;cd.innerHTML=html;cd.setAttribute('aria-label',label);
-         live.classList.toggle('is-live',now>=liveAt&&!(liveEnd&&now>=liveEnd));
+         const pre=now<liveAt;
+         live.classList.toggle('pre',pre);live.classList.toggle('is-live',!pre&&!(liveEnd&&now>=liveEnd));
+         if(play)play.setAttribute('aria-label',pre?'The live stream will play here once it starts':'Play the live stream here');
+         const badge=live.querySelector('.ux-live-badge .t');if(badge)badge.textContent=pre?'Live on YouTube':liveEnd&&now>=liveEnd?'Watch the replay':'Live now · tap to watch';
        };
        tickLive();setInterval(tickLive,1e3);
        document.addEventListener('visibilitychange',tickLive);
@@ -309,7 +314,7 @@ ${shareUrl}`;
    const liveAt=$('#photos .ux-steps')||sig;
    if(liveAt)liveAt.after(live);else $('#photos').append(live);
    document.addEventListener('hx:watch-live',()=>{
-     const p=live.querySelector('.ux-live-play');if(p)p.click();
+     const p=live.querySelector('.ux-live-play');if(p&&!live.classList.contains('pre'))p.click();
      live.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});
    });
    // On phones the share sheet offers "Save Image" straight to Photos; elsewhere the link downloads the file.
