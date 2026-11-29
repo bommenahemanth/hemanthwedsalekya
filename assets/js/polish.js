@@ -245,71 +245,92 @@ ${shareUrl}`;
    card.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Download';
    share.append(card);
    const live=document.createElement('div');live.className='ux-live';
-   const liveUrl=window.HX_LIVE||'',liveDot='<span class="ux-live-dot" aria-hidden="true"></span>';
-   if(!liveUrl)live.innerHTML=liveDot+'<b>Live stream</b><span>Coming soon</span>';
+   const streams=(window.HX_STREAMS||[]).filter(s=>s.url),liveDot='<span class="ux-live-dot" aria-hidden="true"></span>';
+   if(!streams.length)live.innerHTML=liveDot+'<b>Live stream</b><span>Coming soon</span>';
    else{
      const h=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-     const liveId=(liveUrl.match(/(?:youtu\.be\/|[?&]v=|\/(?:live|embed|shorts)\/)([\w-]{11})/)||[])[1];
-     const {start:liveAt,end:liveEnd}=window.HX_LIVE_AT||{},liveNow=window.HX_NOW||Date.now,livePoster='assets/media/live-poster-35b2c3bac1.jpg';
-     const liveDay=tz=>new Date(liveAt).toLocaleDateString('en-GB',{timeZone:tz,weekday:'short',day:'numeric',month:'short'});
-     const liveTime=tz=>new Date(liveAt).toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'});
-     live.classList.add('on');live.setAttribute('role','region');live.setAttribute('aria-label','Wedding live stream');
-     live.innerHTML=`<div class="ux-live-head">${liveDot}<b>Live stream</b></div>`
-       +(liveId?`<div class="ux-live-player"><button type="button" class="ux-live-play" aria-label="Play the live stream here"><img class="bg" src="${livePoster}" alt="" loading="lazy" decoding="async"><span class="ux-live-poster"><span class="ph"><img class="fg" src="${livePoster}" alt="Hemanth and Alekya" loading="lazy" decoding="async"></span><span class="txt"><small>The wedding of</small><span class="script">Hemanth</span><i>&amp;</i><span class="script">Alekya</span><em class="ux-live-badge"><span class="ux-live-dot" aria-hidden="true"></span><span class="t">Tap to stream</span></em></span></span></button></div>`:'')
-       +(liveAt?`<div class="ux-live-when"><div class="ux-live-times">${[['America/Chicago','USA · CST'],['Asia/Kolkata','India · IST']].map(([tz,l])=>`<span><small>${l}</small><b>${liveDay(tz)}</b><em>${liveTime(tz)}</em></span>`).join('<i aria-hidden="true"></i>')}</div><p class="ux-live-cd" role="timer"></p></div>`:'')
-       +'<div class="ux-live-acts">'
-       +'<button type="button" class="btn ux-live-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button>'
-       +'<button type="button" class="btn solid ux-live-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Share</button>'
-       +`<a class="btn ux-live-yt" href="${h(liveUrl)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>${liveId?'YouTube':'Watch live'}</a></div>`;
-     const play=live.querySelector('.ux-live-play');
+     const ytId=u=>(u.match(/(?:youtu\.be\/|[?&]v=|\/(?:live|embed|shorts)\/)([\w-]{11})/)||[])[1];
+     const liveNow=window.HX_NOW||Date.now,livePoster='assets/media/live-poster-35b2c3bac1.jpg';
+     const day=(t,tz)=>new Date(t).toLocaleDateString('en-GB',{timeZone:tz,weekday:'short',day:'numeric',month:'short'});
+     const time=(t,tz)=>new Date(t).toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'});
+     const over=(s,now)=>s.end&&now>=s.end;
+     // The big card features the stream that is on now or coming next; once all are over, the last one.
+     const pick=now=>streams.find(s=>!over(s,now))||streams[streams.length-1];
+     live.classList.add('on');live.setAttribute('role','region');live.setAttribute('aria-label','Live stream');
+     let cur=null,shown='',copyT;
+     const render=s=>{
+       cur=s;shown='';const others=streams.filter(o=>o!==s),now=liveNow();
+       live.innerHTML=`<div class="ux-live-head">${liveDot}<b>Live stream</b></div>`
+         +(ytId(s.url)?`<div class="ux-live-player"><button type="button" class="ux-live-play" aria-label="Play the live stream here"><img class="bg" src="${livePoster}" alt="" loading="lazy" decoding="async"><span class="ux-live-poster"><span class="ph"><img class="fg" src="${livePoster}" alt="Hemanth and Alekya" loading="lazy" decoding="async"></span><span class="txt"><small>${h(s.kicker)}</small><span class="script">Hemanth</span><i>&amp;</i><span class="script">Alekya</span><em class="ux-live-badge"><span class="ux-live-dot" aria-hidden="true"></span><span class="t">Tap to stream</span></em></span></span></button></div>`:'')
+         +(s.start?`<div class="ux-live-when"><div class="ux-live-times">${[['America/Chicago','USA · CST'],['Asia/Kolkata','India · IST']].map(([tz,l])=>`<span><small>${l}</small><b>${day(s.start,tz)}</b><em>${time(s.start,tz)}</em></span>`).join('<i aria-hidden="true"></i>')}</div><p class="ux-live-cd" role="timer"></p></div>`:'')
+         +'<div class="ux-live-acts">'
+         +'<button type="button" class="btn ux-live-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button>'
+         +'<button type="button" class="btn solid ux-live-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Share</button>'
+         +`<a class="btn ux-live-yt" href="${h(s.url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>YouTube</a></div>`
+         // The other streams sit quietly underneath: a replay link once over, just the date while still to come.
+         +(others.length?`<div class="ux-live-more">${others.map(o=>{const i=streams.indexOf(o),done=over(o,now)||(!o.end&&o.start&&now>=o.start);
+           return `<div class="ux-live-mi"><span><b>${h(o.title)}</b><small>${done?day(o.start,'America/Chicago'):`${day(o.start,'America/Chicago')} · ${time(o.start,'America/Chicago')} CST`}</small></span>${done&&ytId(o.url)?`<button type="button" class="ux-live-replay" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch</button>`:''}</div>`}).join('')}</div>`:'');
+       tickLive();
+     };
      // The YouTube player only loads when tapped, and only once the stream has started: before that YouTube shows
      // its own black "Live in N days · Notify me" bar, so guests see our cover and countdown instead.
-     if(play)play.addEventListener('click',()=>{
-       if(live.classList.contains('pre')){const c=live.querySelector('.ux-live-when');if(c){c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge')}return}
+     const playIn=s=>{
+       const slot=live.querySelector('.ux-live-play,.ux-live-player iframe');if(!slot)return;
        const f=document.createElement('iframe');
        // youtube.com, not youtube-nocookie.com: the nocookie player stays black for a stream that hasn't started yet.
-       f.src=`https://www.youtube.com/embed/${liveId}?autoplay=1&rel=0&playsinline=1`;
-       f.title='Hemanth & Alekya – wedding live stream';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+       f.src=`https://www.youtube.com/embed/${ytId(s.url)}?autoplay=1&rel=0&playsinline=1`;
+       f.title=`Hemanth & Alekya – ${s.title} live stream`;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
        f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
-       play.replaceWith(f);f.focus({preventScroll:true});
+       slot.replaceWith(f);f.focus({preventScroll:true});
        document.dispatchEvent(new Event('hx:video-play'));
+     };
+     const shareMsg=s=>`Watch Hemanth & Alekya’s ${s.share} live ${s.emoji||'💍'}\n${s.start?`${day(s.start,'America/Chicago')} · ${time(s.start,'America/Chicago')} CST\n${day(s.start,'Asia/Kolkata')} · ${time(s.start,'Asia/Kolkata')} IST\n`:''}${s.url}`;
+     live.addEventListener('click',async e=>{
+       const t=e.target;
+       if(t.closest('.ux-live-play')){
+         if(live.classList.contains('pre')){const c=live.querySelector('.ux-live-when');if(c){c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge')}return}
+         playIn(cur);return;
+       }
+       const rp=t.closest('.ux-live-replay');
+       if(rp){playIn(streams[+rp.dataset.i]);live.querySelector('.ux-live-player')?.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});return}
+       const copyBtn=t.closest('.ux-live-copy');
+       if(copyBtn){
+         const url=cur.url,copyLbl=copyBtn.querySelector('span');let ok=false;
+         try{await navigator.clipboard.writeText(url);ok=true}
+         catch{const x=document.createElement('textarea');x.value=url;x.readOnly=true;x.style.cssText='position:fixed;top:0;opacity:0';body.append(x);x.select();try{ok=document.execCommand('copy')}catch{}x.remove()}
+         if(!ok){window.prompt('Copy the live stream link:',url);return}
+         copyLbl.textContent='Copied ✓';copyBtn.classList.add('ok');tick();
+         clearTimeout(copyT);copyT=setTimeout(()=>{copyLbl.textContent='Copy';copyBtn.classList.remove('ok')},2000);
+         return;
+       }
+       if(t.closest('.ux-live-share')){
+         const msg=shareMsg(cur);
+         if(navigator.share){try{await navigator.share({title:`Hemanth & Alekya · ${cur.title} live stream`,text:msg});return}catch(err){if(err&&err.name==='AbortError')return}}
+         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+       }
      });
-     const copyBtn=live.querySelector('.ux-live-copy'),copyLbl=copyBtn.querySelector('span');let copyT;
-     copyBtn.addEventListener('click',async()=>{
-       let ok=false;
-       try{await navigator.clipboard.writeText(liveUrl);ok=true}
-       catch{const t=document.createElement('textarea');t.value=liveUrl;t.readOnly=true;t.style.cssText='position:fixed;top:0;opacity:0';body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
-       if(!ok){window.prompt('Copy the live stream link:',liveUrl);return}
-       copyLbl.textContent='Copied ✓';copyBtn.classList.add('ok');tick();
-       clearTimeout(copyT);copyT=setTimeout(()=>{copyLbl.textContent='Copy';copyBtn.classList.remove('ok')},2000);
-     });
-     const liveMsg=`Watch Hemanth & Alekya’s wedding live 💍\n${liveAt?`${liveDay('America/Chicago')} · ${liveTime('America/Chicago')} CST\n${liveDay('Asia/Kolkata')} · ${liveTime('Asia/Kolkata')} IST\n`:''}${liveUrl}`;
-     live.querySelector('.ux-live-share').addEventListener('click',async()=>{
-       if(navigator.share){try{await navigator.share({title:'Hemanth & Alekya · Wedding live stream',text:liveMsg});return}catch(err){if(err&&err.name==='AbortError')return}}
-       window.open(`https://wa.me/?text=${encodeURIComponent(liveMsg)}`,'_blank','noopener');
-     });
-     const cd=live.querySelector('.ux-live-cd');
-     if(cd){
-       let shown='';
-       const tickLive=()=>{
-         if(document.hidden)return;
-         const now=liveNow();let html,label;
-         if(liveEnd&&now>=liveEnd){html='<span class="done">Thank you for watching 🙏 The replay is above</span>';label='The live stream has ended'}
-         else if(now>=liveAt){html='<span class="on"><span class="ux-live-dot" aria-hidden="true"></span>We’re live now · tap play above</span>';label='The live stream is on now'}
-         else{
-           const left=Math.floor((liveAt-now)/1e3),v=[Math.floor(left/86400),Math.floor(left%86400/3600),Math.floor(left%3600/60),left%60];
-           html='<small class="cd-lbl">Live in</small>'+v.map((n,i)=>`<span class="u"><b>${i?String(n).padStart(2,'0'):n}</b><small>${['day','hr','min','sec'][i]}${n===1?'':'s'}</small></span>`).join('<i aria-hidden="true">:</i>');
-           label=`Live in ${v[0]} days, ${v[1]} hours and ${v[2]} minutes`;
-         }
-         if(html===shown)return;shown=html;cd.innerHTML=html;cd.setAttribute('aria-label',label);
-         const pre=now<liveAt;
-         live.classList.toggle('pre',pre);live.classList.toggle('is-live',!pre&&!(liveEnd&&now>=liveEnd));
-         if(play)play.setAttribute('aria-label',pre?'The live stream will play here once it starts':'Play the live stream here');
-         const badge=live.querySelector('.ux-live-badge .t');if(badge)badge.textContent=pre?'Tap to stream':liveEnd&&now>=liveEnd?'Watch the replay':'Live now · tap to watch';
-       };
-       tickLive();setInterval(tickLive,1e3);
-       document.addEventListener('visibilitychange',tickLive);
+     function tickLive(){
+       if(document.hidden||!cur)return;
+       const now=liveNow(),next=pick(now);
+       // Switch to the next stream when one ends, but never cut off a video someone is watching.
+       if(next!==cur&&!live.querySelector('.ux-live-player iframe')){render(next);return}
+       const s=cur,cd=live.querySelector('.ux-live-cd'),ended=over(s,now),pre=s.start&&now<s.start;
+       let html,label;
+       if(ended){html='<span class="done">Thank you for watching 🙏 The replay is above</span>';label='The live stream has ended'}
+       else if(!pre){html='<span class="on"><span class="ux-live-dot" aria-hidden="true"></span>We’re live now · tap play above</span>';label='The live stream is on now'}
+       else{
+         const left=Math.floor((s.start-now)/1e3),v=[Math.floor(left/86400),Math.floor(left%86400/3600),Math.floor(left%3600/60),left%60];
+         html='<small class="cd-lbl">Live in</small>'+v.map((n,i)=>`<span class="u"><b>${i?String(n).padStart(2,'0'):n}</b><small>${['day','hr','min','sec'][i]}${n===1?'':'s'}</small></span>`).join('<i aria-hidden="true">:</i>');
+         label=`Live in ${v[0]} days, ${v[1]} hours and ${v[2]} minutes`;
+       }
+       if(!cd||html===shown)return;shown=html;cd.innerHTML=html;cd.setAttribute('aria-label',label);
+       live.classList.toggle('pre',!!pre);live.classList.toggle('is-live',!pre&&!ended);
+       const play=live.querySelector('.ux-live-play');
+       if(play)play.setAttribute('aria-label',pre?'The live stream will play here once it starts':'Play the live stream here');
+       const badge=live.querySelector('.ux-live-badge .t');if(badge)badge.textContent=pre?'Tap to stream':ended?'Watch the replay':'Live now · tap to watch';
      }
+     render(pick(liveNow()));setInterval(tickLive,1e3);
+     document.addEventListener('visibilitychange',tickLive);
    }
    const liveAt=$('#photos .ux-steps')||sig;
    if(liveAt)liveAt.after(live);else $('#photos').append(live);
