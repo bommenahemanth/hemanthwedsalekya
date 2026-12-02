@@ -28,7 +28,7 @@ const WEDDING={
   liveStreams:[
     {title:'Pellikoduku & Pellikuthuru',kicker:'Pellikoduku · Pellikuthuru',share:'Pellikoduku & Pellikuthuru ceremony',emoji:'🌼',url:'https://www.youtube.com/live/R1V9YdKIExo',start:'2026-11-29T18:00:00-06:00',end:'2026-11-30T00:00:00-06:00'},
     {title:'Engagement',kicker:'The engagement of',share:'engagement',emoji:'💞',url:'https://www.youtube.com/live/6hOJX5P8JxE',start:'2026-11-30T20:30:00-06:00',end:'2026-11-30T22:35:00-06:00'},
-    {title:'Engagement · Part 2',kicker:'The engagement of',share:'engagement',emoji:'💞',url:'https://www.youtube.com/live/fnIOdNBx-tk',start:'2026-12-01T18:30:00-06:00',end:'2026-12-02T00:00:00-06:00'},
+    {title:'Sangeet',kicker:'The sangeet of',share:'sangeet',emoji:'🎶',url:'https://www.youtube.com/live/fnIOdNBx-tk',start:'2026-12-01T20:00:00-06:00',end:'2026-12-02T00:00:00-06:00'},
     {title:'Wedding',kicker:'The wedding of',share:'wedding',emoji:'💍',url:'https://www.youtube.com/live/KdXk8J8k764',start:'2026-12-03T07:00:00-06:00',end:'2026-12-03T13:00:00-06:00'}
   ],
   events:[
