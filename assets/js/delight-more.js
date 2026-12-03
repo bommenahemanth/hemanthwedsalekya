@@ -53,7 +53,9 @@
    const fill=()=>{
      const when=(card.querySelector('.time')||{}).textContent||'',where=($('#venue-text')||{}).textContent||'',map=($('#venue-link')||{}).href||'';
      const name=(card.querySelector('h3')||{}).textContent||'';
-     back.innerHTML=`<h4>${name}</h4><p>${when.trim()}</p><p>${where}</p><div class="acts">${map?`<a class="btn" href="${map}" target="_blank" rel="noopener noreferrer">Directions</a>`:''}<a class="btn" href="assets/cal/${ev.id}.ics">Add to calendar</a></div><small>Tap to flip back</small>`;
+     const vids=(window.HX_STREAMS||[]).filter(s=>s.event===ev.id&&s.url),now=Date.now(),part=(s,i)=>vids.length>1?` · Part ${i+1}`:'';
+     const live=vids.map((s,i)=>`<a class="btn ux-live-yt dl-live" href="${s.url}" target="_blank" rel="noopener noreferrer"><span class="ux-live-dot" aria-hidden="true"></span>${s.end&&now>=s.end?'Watch':'Watch live'}${part(s,i)}</a>`).join('');
+     back.innerHTML=`<h4>${name}</h4><p>${when.trim()}</p><p>${where}</p><div class="acts">${live||(map?`<a class="btn" href="${map}" target="_blank" rel="noopener noreferrer">Directions</a>`:'')}<a class="btn" href="assets/cal/${ev.id}.ics">Add to calendar</a></div><small>Tap to flip back</small>`;
    };
    let turning=false;
    const flip=()=>{

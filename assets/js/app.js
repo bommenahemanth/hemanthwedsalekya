@@ -25,11 +25,14 @@ const WEDDING={
   music:{src:'music/pipa-says.m4a',credit:'Music: “What the Pipa Says” (琵琶語) by Lin Hai, © 2003 Wind Music International',link:'https://open.spotify.com/track/0XeklzlYWRCqgplYDVitZl'},
   // Live streams, in order (times US Central). The live card features the one that is on now or next, with CST/IST
   // times and a countdown; the others sit in a small row underneath (a replay link once over). Empty shows “Coming soon”.
+  // `event` (an events[] id) puts the stream's link on the back of that event's card in place of Directions.
   liveStreams:[
     {title:'Pellikoduku & Pellikuthuru',kicker:'Pellikoduku · Pellikuthuru',share:'Pellikoduku & Pellikuthuru ceremony',emoji:'🌼',url:'https://www.youtube.com/live/R1V9YdKIExo',start:'2026-11-29T18:00:00-06:00',end:'2026-11-30T00:00:00-06:00'},
     {title:'Engagement',kicker:'The engagement of',share:'engagement',emoji:'💞',url:'https://www.youtube.com/live/6hOJX5P8JxE',start:'2026-11-30T20:30:00-06:00',end:'2026-11-30T22:35:00-06:00'},
-    {title:'Sangeet',kicker:'The sangeet of',share:'sangeet',emoji:'🎶',url:'https://www.youtube.com/live/fnIOdNBx-tk',start:'2026-12-01T20:00:00-06:00',end:'2026-12-02T00:00:00-06:00'},
-    {title:'Wedding',kicker:'The wedding of',share:'wedding',emoji:'💍',url:'https://www.youtube.com/live/KdXk8J8k764',start:'2026-12-03T07:00:00-06:00',end:'2026-12-03T13:00:00-06:00'}
+    {title:'Sangeet · Part 1',kicker:'The sangeet of',share:'sangeet',emoji:'🎶',event:'sangeet',url:'https://www.youtube.com/live/fnIOdNBx-tk',start:'2026-12-01T20:00:00-06:00',end:'2026-12-01T21:50:00-06:00'},
+    {title:'Sangeet · Part 2',kicker:'The sangeet of',share:'sangeet',emoji:'🎶',event:'sangeet',url:'https://www.youtube.com/live/i5_LUE4h16w',start:'2026-12-01T21:50:00-06:00',end:'2026-12-01T23:30:00-06:00'},
+    {title:'Haldi',kicker:'The haldi of',share:'haldi',emoji:'💛',event:'haldi',url:'https://www.youtube.com/live/RJu70x5eSjs',start:'2026-12-02T13:45:00-06:00',end:'2026-12-02T15:00:00-06:00'},
+    {title:'Wedding',kicker:'The wedding of',share:'wedding',emoji:'💍',event:'muhurtham',url:'https://www.youtube.com/live/KdXk8J8k764',start:'2026-12-03T08:00:00-06:00',end:'2026-12-03T13:00:00-06:00'}
   ],
   events:[
     {id:'sangeet',short:'Sangeet',art:'cocktails',d:1,m:12,t:'18:00',hrs:4,icon:'music',accent:'#8e2453',title:'Sangeet / Cocktail Party',te:'సంగీత్',note:'An evening of music, dance and cheers. Come ready to celebrate!'},
