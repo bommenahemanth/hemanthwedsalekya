@@ -117,7 +117,7 @@
  const dust=document.createElement('div');dust.className='dl-dust';dust.setAttribute('aria-hidden','true');
  dust.innerHTML=Array.from({length:12},(_,i)=>`<i style="left:${(i*8.3+3)%100}%;--s:${2+(i*5)%3}px;--t:${22+(i*7)%14}s;--d:-${(i*2.9).toFixed(1)}s"></i>`).join('');
  const tint=document.createElement('div');tint.className='dl-tint';tint.setAttribute('aria-hidden','true');
- const dawn=document.createElement('div');dawn.className='dl-dawn';dawn.setAttribute('aria-hidden','true');dawn.innerHTML='<b>✨ Muhurtham at 9:47 AM</b>';
+ const dawn=document.createElement('div');dawn.className='dl-dawn';dawn.setAttribute('aria-hidden','true');
  if(!calm())body.append(dust,tint,dawn);
  const clock=(()=>{const q=new URLSearchParams(location.search).get('now'),t=q?Date.parse(q+(/[zZ]|[+-]\d\d:?\d\d$/.test(q)?'':'-06:00')):NaN,skew=isNaN(t)?0:t-Date.now();return()=>Date.now()+skew})();
  const sky=()=>{const now=new Date(clock()),o={timeZone:'America/Chicago'},h=+now.toLocaleString('en-US',{...o,hour:'numeric',hourCycle:'h23'}),m=+now.toLocaleString('en-US',{...o,minute:'numeric'}),day=now.toLocaleDateString('en-CA',o);
