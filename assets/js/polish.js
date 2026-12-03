@@ -156,8 +156,18 @@
 
  /* ---------- Share the invitation ---------- */
  const shareUrl='https://bommenahemanth.github.io/hemanthwedsalekya/';
- // Sent by both the Share button and, as the caption, with the downloaded card.
- const inviteMsg=`Hello family & friends! 🌸
+ // YouTube links for every stream: upcoming/live ones with CST & IST times, then replays of the earlier ones.
+ const streamLines=()=>{
+   const all=(window.HX_STREAMS||[]).filter(s=>s.url),now=Date.now(),done=s=>s.end&&now>=s.end;
+   const d=(t,tz)=>new Date(t).toLocaleDateString('en-GB',{timeZone:tz,weekday:'short',day:'numeric',month:'short'});
+   const t=(t,tz)=>new Date(t).toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'});
+   const next=all.filter(s=>!done(s)),past=all.filter(done);let out='';
+   if(next.length)out+='\n\n📺 *Watch live on YouTube*\n'+next.map(s=>`${s.emoji||'💍'} *${s.title}* · ${d(s.start,'America/Chicago')} · ${t(s.start,'America/Chicago')} CST / ${t(s.start,'Asia/Kolkata')} IST\n${s.url}`).join('\n');
+   if(past.length)out+=`\n\n🎬 *${next.length?'Missed the earlier events? Watch them':'Watch the celebrations'} on YouTube*\n`+past.map(s=>`${s.emoji||'💍'} ${s.title} · ${d(s.start,'America/Chicago')}\n${s.url}`).join('\n');
+   return out};
+ // Sent by both the Share button and, as the caption, with the downloaded card. The invitation link comes first
+ // so WhatsApp builds its preview card from it rather than from a YouTube link.
+ const inviteMsg=()=>`Hello family & friends! 🌸
 
 You’re warmly invited to celebrate our wedding
 *Hemanth & Alekya* ✨
@@ -169,7 +179,7 @@ You’re warmly invited to celebrate our wedding
 📍 Avula Ranch, Celina, TX
 
 Your blessings and presence would mean the world to us. Please view our invitation and RSVP 🙏
-${shareUrl}`;
+${shareUrl}${streamLines()}`;
  const sig=$('#photos .ux-kolam')||$('#photos .signature-scene');
  // Share / QR / Download sit at the end of the RSVP section, after "Questions? Reach us".
  const shareAt=$('#rsvp .reach')||$('#rsvp-form');
@@ -180,8 +190,8 @@ ${shareUrl}`;
    shareAt.after(lbl,wrap);
    wrap.querySelector('button').addEventListener('click',async()=>{
      // Link goes in the text so WhatsApp builds its preview card from it.
-     if(navigator.share){try{await navigator.share({title:document.title,text:inviteMsg});return}catch(err){if(err&&err.name==='AbortError')return}}
-     window.open(`https://wa.me/?text=${encodeURIComponent(inviteMsg)}`,'_blank','noopener');
+     if(navigator.share){try{await navigator.share({title:document.title,text:inviteMsg()});return}catch(err){if(err&&err.name==='AbortError')return}}
+     window.open(`https://wa.me/?text=${encodeURIComponent(inviteMsg())}`,'_blank','noopener');
    });
  }
 
@@ -343,7 +353,7 @@ ${shareUrl}`;
      if(!matchMedia('(pointer:coarse)').matches||!navigator.canShare)return;
      e.preventDefault();
      try{const blob=await (await fetch(card.href)).blob(),file=new File([blob],card.download,{type:'image/jpeg'});
-       if(navigator.canShare({files:[file]})){await navigator.share({files:[file],text:inviteMsg});return}}
+       if(navigator.canShare({files:[file]})){await navigator.share({files:[file],text:inviteMsg()});return}}
      catch(err){if(err&&err.name==='AbortError')return}
      location.href=card.href});
    const steps=$('#photos .ux-steps')||live,fab=$('#fab');
